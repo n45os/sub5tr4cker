@@ -4,22 +4,21 @@ import {
   createMemberPortalToken,
   getMemberPortalUrl,
 } from "@/lib/tokens";
-import { enqueueTask } from "@/lib/tasks/queue";
-import { runNotificationTasks } from "@/jobs/run-notification-tasks";
 import { getSetting } from "@/lib/settings/service";
-import { db, type StorageMemberPayment } from "@/lib/storage";
 
+// GET never changes payment state: email scanners prefetch links, so the
+// member confirms inside the portal where the confirm dialog opens
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ token: string }> }
 ) {
   const { token } = await params;
   const payload = await verifyConfirmationToken(token);
   const appUrl =
-    (await getSetting("general.appUrl")) || new URL(_request.url).origin;
+    (await getSetting("general.appUrl")) || new URL(request.url).origin;
 
   if (!payload) {
-    return NextResponse.redirect(new URL("/confirmed?error=invalid", appUrl));
+    return NextResponse.redirect(new URL("/link-expired", appUrl));
   }
 
   const memberPortalToken = await createMemberPortalToken(
@@ -28,47 +27,8 @@ export async function GET(
   );
   const memberPortalUrl = await getMemberPortalUrl(memberPortalToken);
 
-  const store = await db();
-  const period = await store.getBillingPeriod(payload.periodId, payload.groupId);
-  if (!period) {
-    return NextResponse.redirect(new URL(memberPortalUrl, appUrl));
-  }
-
-  const payIdx = period.payments.findIndex(
-    (p: StorageMemberPayment) => p.memberId === payload.memberId
-  );
-  if (payIdx === -1) {
-    return NextResponse.redirect(new URL(memberPortalUrl, appUrl));
-  }
-
-  const payment = period.payments[payIdx]!;
-
-  if (payment.status !== "pending" && payment.status !== "overdue") {
-    return NextResponse.redirect(
-      new URL(`${memberPortalUrl}?confirmed=true&already=true`, appUrl)
-    );
-  }
-
-  // targeted single-payment update so concurrent confirms can't overwrite
-  // each other's status changes
-  await store.updatePaymentStatus(payload.periodId, payload.memberId, {
-    status: "member_confirmed",
-    memberConfirmedAt: new Date(),
-  });
-
-  const group = await store.getGroup(payload.groupId);
-  if (group) {
-    await enqueueTask({
-      type: "admin_confirmation_request",
-      runAt: new Date(),
-      payload: {
-        groupId: payload.groupId,
-        billingPeriodId: payload.periodId,
-        memberId: payload.memberId,
-      },
-    });
-    await runNotificationTasks({ limit: 5 });
-  }
-
-  return NextResponse.redirect(new URL(`${memberPortalUrl}?confirmed=true`, appUrl));
+  const target = new URL(memberPortalUrl, appUrl);
+  target.searchParams.set("pay", payload.periodId);
+  target.searchParams.set("open", "confirm");
+  return NextResponse.redirect(target);
 }

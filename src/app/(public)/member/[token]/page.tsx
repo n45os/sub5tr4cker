@@ -86,6 +86,7 @@ export default async function MemberPortalPage({
   }));
 
   const confirmed = query.confirmed === "true";
+  const alreadyConfirmed = query.already === "true";
   const joined = query.joined === "true";
   const initialPayPeriodId =
     typeof query.pay === "string" && query.pay.trim() ? query.pay : null;
@@ -158,7 +159,9 @@ export default async function MemberPortalPage({
       <main className="mx-auto max-w-7xl px-4 py-8">
         {confirmed && (
           <div className="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
-            Payment confirmed! The admin will verify it shortly.
+            {alreadyConfirmed
+              ? "You already marked this as paid."
+              : "Payment confirmed! The admin will verify it shortly."}
           </div>
         )}
         {joined && (

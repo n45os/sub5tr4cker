@@ -56,7 +56,7 @@ No. If the admin adds your email, you’ll get reminder emails with the amount a
 - **Email**: Click the “I’ve paid” link in the reminder.
 - **Telegram**: Tap the “I’ve paid” button in the bot message.
 
-After that, the admin verifies and marks it as confirmed. You might see “Waiting for admin verification” until they do.
+After that, the admin verifies and marks it as confirmed. You might see “Waiting for admin verification” until they do. If the admin trusts members, your payment counts as paid right away.
 
 ### The “I’ve paid” link says invalid or expired.
 

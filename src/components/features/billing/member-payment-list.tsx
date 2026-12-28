@@ -226,7 +226,7 @@ export function MemberPaymentList({
                 ...p,
                 payments: p.payments.map((pay) =>
                   pay.memberId === currentMemberId
-                    ? { ...pay, status: "member_confirmed", memberConfirmedAt: new Date().toISOString() }
+                    ? { ...pay, status: json?.data?.status ?? "member_confirmed", memberConfirmedAt: new Date().toISOString() }
                     : pay
                 ),
               };

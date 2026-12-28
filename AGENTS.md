@@ -12,7 +12,7 @@ Read `docs/PLAN.md` for the full architecture. Key concepts:
 
 - **Groups** — a shared subscription with an admin, members, and billing config
 - **Billing periods** — monthly entries tracking who owes what
-- **Payment flow** — pending → member_confirmed → confirmed (admin verifies)
+- **Payment flow** — pending → member_confirmed → confirmed (admin verifies); with `billing.trustMembers` on, a member's "I paid" goes straight to confirmed (`src/lib/billing/member-confirm.ts`)
 - **Notification channels** — email (Resend) and Telegram (grammy)
 - **Cron + task queue** — reconciliation jobs (billing periods, overdue state); notification delivery via enqueue + worker (ScheduledTask)
 
@@ -32,7 +32,7 @@ src/
 │       ├── telegram/       # Telegram webhook
 │       ├── cron/           # cron endpoints (billing, enqueue reminders/follow-ups, notification worker)
 │       ├── notifications/  # manual notification triggers
-│       ├── dashboard/      # quick-status, notify-unpaid
+│       ├── dashboard/      # quick-status, balances, trust-members, notify-unpaid
 │       ├── activity/       # activity feed + notification email preview
 │       ├── scheduled-tasks/ # admin task queue (list, cancel, retry)
 │       ├── settings/       # app settings CRUD

@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.42.0] - 2026-12-28
+
+### Added
+
+- **"Who paid" on the dashboard**: one line per person with everything they owe across your groups, a "Paid" button that settles all of it, "Paid only some of it" for single months, and an undo. People who owe nothing are listed below.
+- **Trust members**: a switch on the same card. When it is on, a member's "I paid" counts as paid at once and the admin gets no message to confirm. Those payments are listed for 30 days with a "Not paid" button. Off by default (`billing.trustMembers` on each group).
+- `GET` and `POST /api/dashboard/balances`, `PUT /api/dashboard/trust-members`.
+
+### Fixed
+
+- **Opening the confirm link in an email no longer marks a payment as paid.** Mail scanners open links on their own, so the link now leads to the member page, where the member confirms. Expired links get their own page.
+
+### Notes
+
+- Versions 0.41.x are unreleased work on other branches, so this one is 0.42.0.
+
 ## [0.40.1] - 2026-07-12
 
 ### Fixed

@@ -351,7 +351,7 @@ export function PaymentMatrix({
         const json = await res.json();
         if (res.ok) {
           updateCell(periodId, currentMemberId, {
-            status: "member_confirmed",
+            status: json?.data?.status ?? "member_confirmed",
             memberConfirmedAt: new Date().toISOString(),
           });
         } else {

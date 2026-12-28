@@ -1,6 +1,6 @@
 {
   "name": "s54r",
-  "version": "0.40.1",
+  "version": "0.42.0",
   "bin": {
     "s54r": "./dist/cli/index.js",
     "substrack": "./dist/cli/index.js"

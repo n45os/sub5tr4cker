@@ -2,6 +2,10 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { ChevronDown } from "lucide-react";
 import { GroupCard } from "@/components/features/groups/GroupCard";
+import {
+  WhoPaid,
+  type WhoPaidData,
+} from "@/components/features/dashboard/who-paid";
 import { DashboardInsights } from "@/components/features/dashboard/dashboard-insights";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -35,13 +39,29 @@ async function getGroups(cookieHeader: string): Promise<GroupSummary[]> {
   return json.data?.groups ?? [];
 }
 
+async function getBalances(cookieHeader: string): Promise<WhoPaidData | null> {
+  const baseUrl = await getServerBaseUrl();
+  const res = await fetch(`${baseUrl}/api/dashboard/balances`, {
+    headers: { cookie: cookieHeader },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const json = await res.json();
+  return json.data ?? null;
+}
+
 export default async function DashboardPage() {
   const cookieStore = await cookies();
   const cookieHeader = cookieStore.toString();
-  const groups = await getGroups(cookieHeader);
+  const [groups, balances] = await Promise.all([
+    getGroups(cookieHeader),
+    getBalances(cookieHeader),
+  ]);
 
   return (
     <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 overflow-x-hidden">
+      {balances && balances.groupCount > 0 ? <WhoPaid data={balances} /> : null}
+
       <Card className="overflow-hidden">
         <CardHeader className="flex flex-row items-start justify-between gap-4 px-6 pb-2 pt-6">
           <div>

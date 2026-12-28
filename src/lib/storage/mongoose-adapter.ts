@@ -133,6 +133,7 @@ function groupToStorage(g: IGroup): StorageGroup {
       fixedMemberAmount: g.billing.fixedMemberAmount,
       gracePeriodDays: g.billing.gracePeriodDays,
       paymentInAdvanceDays: g.billing.paymentInAdvanceDays,
+      trustMembers: g.billing.trustMembers ?? false,
     },
     payment: {
       platform: g.payment.platform,

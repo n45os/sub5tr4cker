@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logAudit } from "@/lib/audit";
 import { auth } from "@/lib/auth";
-import { runNotificationTasks } from "@/jobs/run-notification-tasks";
-import { enqueueTask } from "@/lib/tasks/queue";
+import { recordMemberPaid } from "@/lib/billing/member-confirm";
 import { verifyMemberPortalToken } from "@/lib/tokens";
 import { db, isStorageId, type StorageGroupMember, type StorageMemberPayment } from "@/lib/storage";
 
@@ -133,26 +132,13 @@ export async function POST(
     );
   }
 
-  // targeted single-payment update so concurrent confirms can't overwrite
-  // each other's status changes
-  const memberConfirmedAt = new Date();
-  const updated = await store.updatePaymentStatus(periodId, member.id, {
-    status: "member_confirmed",
-    memberConfirmedAt,
+  const updated = await recordMemberPaid({
+    group,
+    periodId,
+    memberId: member.id,
   });
   const updatedPayment =
     updated.payments.find((p: StorageMemberPayment) => p.memberId === member.id) ?? payment;
-
-  await enqueueTask({
-    type: "admin_confirmation_request",
-    runAt: new Date(),
-    payload: {
-      groupId,
-      billingPeriodId: periodId,
-      memberId: member.id,
-    },
-  });
-  await runNotificationTasks({ limit: 5 });
 
   await logAudit({
     actorId,

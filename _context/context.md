@@ -1,5 +1,5 @@
 <!-- context-status: active -->
-<!-- last-updated: 2026-07-12 -->
+<!-- last-updated: 2026-12-28 -->
 
 # sub5tr4cker — Project Context
 
@@ -60,7 +60,7 @@ Switch: `SUB5TR4CKER_MODE=local` (set by `s54r start`).
 - Settings: GET/PATCH /api/settings, POST /api/settings/test-email, POST /api/settings/test-telegram
 - Auth: GET /api/auth/n450s/login, GET /api/auth/n450s/callback, GET /api/auth/n450s/logout (advanced mode, primary). NextAuth was re-mounted after the 0.39.0 migration as an email/password fallback (`credentials` provider + `/api/register`), plus a `magic-invite` provider for Telegram invite magic-login links (restored in 0.40.1). OAuth callback stores tokens in HttpOnly cookies (`s5_at`/`s5_rt`) and links `User.authIdentityId` to the **verified access token `sub`** (same claim `auth()` uses), not a divergent `/oauth/userinfo` `sub`. Logout clears the real session cookies incl. the NextAuth fallback (fixed 0.40.1). Post-login redirects use `general.appUrl` / `APP_URL` then `X-Forwarded-*`, not raw container `Host`. Local mode unchanged: token cookie set by `s54r start`, no auth API.
 - Telegram: POST /api/telegram/webhook, POST /api/telegram/link, GET /api/groups/[groupId]/members/[memberId]/telegram-invite (admin copyable member deep link); bot `/services`, `/help`, rich invite welcome; new invite users persist `telegram.chatId`
-- Dashboard: GET /api/dashboard/quick-status (aligned `unpaidCount` rules with GET /api/groups; `groupsNeedingAttention` / `groupsEligibleForReminders`), GET/POST /api/dashboard/notify-unpaid (POST accepts optional groupIds, paymentIds, channelPreference; groups by linked user/email/member fallback so Telegram-only members can still receive one combined reminder; cron aggregation uses the notifications.aggregateReminders setting)
+- Dashboard: GET/POST /api/dashboard/balances and PUT /api/dashboard/trust-members (the "Who paid" card), GET /api/dashboard/quick-status (aligned `unpaidCount` rules with GET /api/groups; `groupsNeedingAttention` / `groupsEligibleForReminders`), GET/POST /api/dashboard/notify-unpaid (POST accepts optional groupIds, paymentIds, channelPreference; groups by linked user/email/member fallback so Telegram-only members can still receive one combined reminder; cron aggregation uses the notifications.aggregateReminders setting)
 - Scheduled tasks (admin): GET /api/scheduled-tasks, PATCH /api/scheduled-tasks/[taskId], POST /api/scheduled-tasks/bulk-cancel
 - Cron: POST /api/cron/billing, reminders, follow-ups, notification-tasks (x-cron-secret; fail closed when `security.cronSecret` unset — 0.40.1). Reminder cadence honors the linked user's `reminderFrequency` (`once` / `every_3_days` / `daily`) via idempotency-key buckets since 0.40.1; unlinked members stay daily.
 - Confirm: GET /api/confirm/[token] (email "I paid")

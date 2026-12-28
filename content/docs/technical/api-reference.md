@@ -166,6 +166,14 @@ Query params:
 
 Admin-only. Used by the dashboard home (quick status and bulk notify).
 
+### `GET` / `POST /api/dashboard/balances`
+
+What each person owes across your groups; `POST` marks a list of payments paid or undoes that.
+
+### `PUT /api/dashboard/trust-members`
+
+Turns "I paid counts as paid" on or off for your groups.
+
 ### `GET /api/dashboard/quick-status`
 
 Admin-only. Returns `groupsNeedingAttention` (any open follow-up), `groupsEligibleForReminders` (pending/overdue only, matches bulk notify), plus payment-row counts. Same open-period rules as `unpaidCount` on `GET /api/groups`.

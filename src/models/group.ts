@@ -41,6 +41,8 @@ export interface IGroup extends Document {
     gracePeriodDays: number;
     /** days before period start when collection opens (0 = on renewal day) */
     paymentInAdvanceDays: number;
+    /** when true, a member's "I paid" settles the payment without the admin */
+    trustMembers?: boolean;
   };
   payment: {
     platform: "revolut" | "paypal" | "bank_transfer" | "stripe" | "custom";
@@ -120,6 +122,7 @@ const groupSchema = new Schema<IGroup>(
       fixedMemberAmount: { type: Number, default: null },
       gracePeriodDays: { type: Number, default: 3 },
       paymentInAdvanceDays: { type: Number, default: 0, min: 0, max: 365 },
+      trustMembers: { type: Boolean, default: false },
     },
     payment: {
       platform: {

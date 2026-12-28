@@ -15,8 +15,7 @@ import {
 } from "@/lib/tokens";
 import { getSetting } from "@/lib/settings/service";
 import { isPublicAppUrl, normalizeAppUrl } from "@/lib/public-app-url";
-import { enqueueTask } from "@/lib/tasks/queue";
-import { runNotificationTasks } from "@/jobs/run-notification-tasks";
+import { recordMemberPaid } from "@/lib/billing/member-confirm";
 import { sendNotification } from "@/lib/notifications/service";
 import { buildTelegramWelcomeEmailHtml } from "@/lib/email/templates/group-invite";
 import { formatGroupPaymentDetailsPlainText } from "@/lib/telegram/payment-details-text";
@@ -204,30 +203,16 @@ async function handleMemberConfirm(
     return;
   }
 
-  await store.updatePaymentStatus(periodId, memberId, {
-    status: "member_confirmed",
-    memberConfirmedAt: new Date(),
-  });
+  const group = await store.getGroup(period.groupId);
+  const trusted = group?.billing.trustMembers === true;
+  await recordMemberPaid({ group, periodId, memberId });
 
   await ctx.answerCallbackQuery?.({ text: "Marked as paid!" });
   await ctx.editMessageText?.(
-    "You've confirmed payment for this period. Waiting for admin verification."
+    trusted
+      ? "Thanks! You're marked as paid for this period."
+      : "You've confirmed payment for this period. Waiting for admin verification."
   );
-
-  // enqueue admin verification nudge (telegram when linked; email fallback)
-  const group = await store.getGroup(period.groupId);
-  if (group) {
-    await enqueueTask({
-      type: "admin_confirmation_request",
-      runAt: new Date(),
-      payload: {
-        groupId: group.id,
-        billingPeriodId: periodId,
-        memberId,
-      },
-    });
-    await runNotificationTasks({ limit: 5 });
-  }
 }
 
 async function handlePayDetails(ctx: Context, periodId: string): Promise<void> {

@@ -85,6 +85,8 @@ export interface StorageGroup {
     fixedMemberAmount: number | null;
     gracePeriodDays: number;
     paymentInAdvanceDays: number;
+    /** when true, a member's "I paid" settles the payment without the admin */
+    trustMembers?: boolean;
   };
   payment: {
     platform: "revolut" | "paypal" | "bank_transfer" | "stripe" | "custom";

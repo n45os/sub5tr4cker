@@ -82,6 +82,7 @@ A subscription group managed by an admin.
     fixedMemberAmount: number | null,     // only for 'fixed_amount' mode
     gracePeriodDays: number,              // days after collection opens before first automated reminder (default: 3)
     paymentInAdvanceDays: number,         // days before each renewal when the period opens (0 = on renewal day; default: 0)
+    trustMembers: boolean,                # a member's "I paid" settles the payment without the admin (default: false)
   },
 
   // payment method

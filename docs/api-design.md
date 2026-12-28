@@ -479,6 +479,18 @@ Admin-only. Counts across **active** groups where the user is the admin, using t
 
 `groupsWithPendingOverdue` is still returned for older clients; it equals `groupsNeedingAttention` (name was misleading).
 
+### `GET /api/dashboard/balances`
+
+One entry per person across the active groups the caller runs, limited to periods open for collection. `owing` has `name`, `totals` (per currency) and `items` (one per unpaid period, `saysPaid` when the member marked it and the admin has not confirmed). `settled` lists people who owe nothing. `trustedClaims` lists payments from the last 30 days that were settled on the member's word. `trustMembers` is true when every group has it on.
+
+### `POST /api/dashboard/balances`
+
+Body: `{ "action": "paid" | "undo", "payments": [{ "groupId", "periodId", "memberId" }] }` (1 to 200). Applies the admin decision to each payment in order; `undo` sets them back to `pending`. Stops at the first failure and reports `details.updated`.
+
+### `PUT /api/dashboard/trust-members`
+
+Body: `{ "enabled": boolean }`. Sets `billing.trustMembers` on every active group the caller runs.
+
 ### `GET /api/dashboard/notify-unpaid`
 
 Preview unpaid reminder candidates: by group, period, and payment, with per-payment eligibility (`sendEmail`, `sendTelegram`) and skip reasons. No body. Always includes `byUser` for the dialog UI, grouped by a recipient key: linked user first, then member email when present, then member id for Telegram-only members. The app setting `notifications.aggregateReminders` applies to **cron** reminders only, not this preview.
